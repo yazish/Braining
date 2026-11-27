@@ -1,0 +1,50 @@
+[
+  {
+    "id": "dry-walk",
+    "title": "The Dry Walk",
+    "difficulty": "easy",
+    "points": 2,
+    "icon": "rain",
+    "status": "published"
+  },
+  {
+    "id": "unopened-package",
+    "title": "The Unopened Package",
+    "difficulty": "easy",
+    "points": 2,
+    "icon": "box",
+    "status": "published"
+  },
+  {
+    "id": "silent-alarm",
+    "title": "The Silent 7 a.m. Alarm",
+    "difficulty": "medium",
+    "points": 3,
+    "icon": "clock",
+    "status": "published"
+  },
+  {
+    "id": "empty-album",
+    "title": "The Black Photo Album",
+    "difficulty": "medium",
+    "points": 3,
+    "icon": "camera",
+    "status": "published"
+  },
+  {
+    "id": "two-hour-flight",
+    "title": "The Two-Hour Flight",
+    "difficulty": "hard",
+    "points": 4,
+    "icon": "plane",
+    "status": "published"
+  },
+  {
+    "id": "sealed-bottle",
+    "title": "The Corked Bottle",
+    "difficulty": "hard",
+    "points": 4,
+    "icon": "bottle",
+    "status": "published"
+  }
+]

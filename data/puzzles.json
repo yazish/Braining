@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "puzzles": {
+    "dry-walk": {
+      "id": "dry-walk",
+      "title": "The Dry Walk",
+      "difficulty": "easy",
+      "points": 2,
+      "icon": "rain",
+      "scenario": "Maya walked two miles through a pouring rainstorm without an umbrella, hood, or hat. Her jacket was soaked through, yet not a single hair on her head got wet. How?",
+      "starterQuestions": [
+        "Was she wearing anything on her head?",
+        "Was she walking indoors?",
+        "Does she have hair?"
+      ],
+      "clues": [
+        "Nothing covered Maya's head — look closely at the wording about her hair."
+      ],
+      "hiddenSolution": "Maya is completely bald, so she had no hair on her head to get wet.",
+      "solutionKeywords": ["bald", "no hair", "shaved", "hairless"],
+      "factRules": [
+        { "keywords": ["bald", "no hair", "hairless", "shaved"], "verdict": "YES", "pinFact": "Maya has no hair on her head." },
+        { "keywords": ["hair"], "verdict": "NO", "pinFact": "She does not have hair." },
+        { "keywords": ["hat", "hood", "umbrella", "wig", "cover", "helmet"], "verdict": "NO", "pinFact": "Nothing was covering her head." },
+        { "keywords": ["indoor", "tunnel", "roof", "car", "bus", "inside"], "verdict": "NO", "pinFact": "She was outside in the open rain." },
+        { "keywords": ["rain", "wet", "soaked", "outside"], "verdict": "YES", "pinFact": "She really walked in heavy rain." }
+      ]
+    },
+    "unopened-package": {
+      "id": "unopened-package",
+      "title": "The Unopened Package",
+      "difficulty": "easy",
+      "points": 2,
+      "icon": "box",
+      "scenario": "Devon ordered a brand-new mirror online. When it arrived, the cardboard box was completely sealed and undamaged, yet Devon immediately knew the mirror inside was shattered without opening it or looking inside. How?",
+      "starterQuestions": [
+        "Did he hear something inside?",
+        "Was the box see-through?",
+        "Did the delivery driver tell him?"
+      ],
+      "clues": [
+        "Devon used a sense other than sight as soon as he picked up the box."
+      ],
+      "hiddenSolution": "When Devon lifted and tilted the box, he heard the shattered pieces of glass rattling inside.",
+      "solutionKeywords": ["heard", "sound", "rattle", "rattling", "shake", "shook", "noise", "jingle"],
+      "factRules": [
+        { "keywords": ["hear", "heard", "sound", "noise", "rattle", "shake", "listen"], "verdict": "YES", "pinFact": "He heard loose glass rattling inside the box." },
+        { "keywords": ["see", "window", "transparent", "hole", "xray", "x-ray"], "verdict": "NO", "pinFact": "He could not see inside the box." },
+        { "keywords": ["driver", "told", "note", "label", "email"], "verdict": "NO", "pinFact": "Nobody told him it was broken." },
+        { "keywords": ["lift", "pick", "move", "tilt", "hold"], "verdict": "YES", "pinFact": "He picked up the sealed box." }
+      ]
+    },
+    "silent-alarm": {
+      "id": "silent-alarm",
+      "title": "The Silent 7 a.m. Alarm",
+      "difficulty": "medium",
+      "points": 3,
+      "icon": "clock",
+      "scenario": "Every weekday at 7:00 a.m., Priya's bedroom alarm rings loudly for two full minutes. She is awake right beside it, never wears earplugs, and is not ignoring it — yet she never hears a single beep. Why?",
+      "starterQuestions": [
+        "Is the alarm broken?",
+        "Can Priya hear?",
+        "Does she wake up another way?"
+      ],
+      "clues": [
+        "The alarm really is making a loud sound, and Priya is right next to it.",
+        "Think about how someone who cannot hear wakes up to an alarm."
+      ],
+      "hiddenSolution": "Priya is deaf; she wakes up using a vibrating bed-shaker or flashing light attached to the alarm.",
+      "solutionKeywords": ["deaf", "cannot hear", "can't hear", "hearing", "vibrat", "flash"],
+      "factRules": [
+        { "keywords": ["deaf"], "verdict": "YES", "pinFact": "Priya is deaf." },
+        { "keywords": ["hearing", "hear"], "verdict": "NO", "pinFact": "Priya cannot hear the alarm." },
+        { "keywords": ["vibrat", "shake", "light", "flash", "another way"], "verdict": "YES", "pinFact": "She wakes up via vibration or flashing light." },
+        { "keywords": ["broken", "muted", "battery", "off"], "verdict": "NO", "pinFact": "The alarm works and rings loudly." },
+        { "keywords": ["sleep", "asleep", "coma", "away", "work"], "verdict": "NO", "pinFact": "She is awake right beside the clock." }
+      ]
+    },
+    "empty-album": {
+      "id": "empty-album",
+      "title": "The Black Photo Album",
+      "difficulty": "medium",
+      "points": 3,
+      "icon": "camera",
+      "scenario": "Leo took 50 photos on a bright, sunny mountain hike with a brand-new digital camera. The battery was full, the memory card worked, and the camera was not broken — yet every single photo came out pitch black. Why?",
+      "starterQuestions": [
+        "Was anything blocking the lens?",
+        "Was it actually dark outside?",
+        "Did he use the wrong settings?"
+      ],
+      "clues": [
+        "Light never reached the camera's sensor.",
+        "It's a classic beginner mistake with a physical piece on the front of the camera."
+      ],
+      "hiddenSolution": "Leo forgot to take the lens cap off the camera.",
+      "solutionKeywords": ["lens cap", "cap", "cover on the lens", "lens cover"],
+      "factRules": [
+        { "keywords": ["cap", "cover", "block", "lens", "front"], "verdict": "YES", "pinFact": "Something physical was blocking the camera lens." },
+        { "keywords": ["dark", "night", "cave", "tunnel"], "verdict": "NO", "pinFact": "It was bright and sunny outside." },
+        { "keywords": ["setting", "shutter", "iso", "exposure", "software"], "verdict": "NO", "pinFact": "The camera settings were fine." },
+        { "keywords": ["broken", "defect", "battery", "memory"], "verdict": "NO", "pinFact": "The camera and memory card worked normally." }
+      ]
+    },
+    "two-hour-flight": {
+      "id": "two-hour-flight",
+      "title": "The Two-Hour Flight",
+      "difficulty": "hard",
+      "points": 4,
+      "icon": "plane",
+      "scenario": "A commercial plane departed City A at 10:00 a.m. local time, flew nonstop for two full hours, and landed in City B at 10:00 a.m. local time the very same day. There was no clock error and no daylight saving switch. How?",
+      "starterQuestions": [
+        "Did the plane fly west?",
+        "Are the cities in different time zones?",
+        "Did it cross the date line?"
+      ],
+      "clues": [
+        "Both clocks were 100% accurate for their respective cities.",
+        "Compare the local clocks of City A and City B at the exact same moment.",
+        "Flying westward shifts local clock time backward."
+      ],
+      "hiddenSolution": "City B is two time zones west of City A, so flying two hours westward made the local arrival time 10:00 a.m. again.",
+      "solutionKeywords": ["time zone", "timezone", "two zones", "west", "different time"],
+      "factRules": [
+        { "keywords": ["time zone", "timezone", "zone"], "verdict": "YES", "pinFact": "City A and City B are in different time zones." },
+        { "keywords": ["west", "westward"], "verdict": "YES", "pinFact": "The plane flew westward across two time zones." },
+        { "keywords": ["east", "north", "south"], "verdict": "NO", "pinFact": "It did not fly east." },
+        { "keywords": ["date line", "yesterday", "tomorrow"], "verdict": "NO", "pinFact": "It did not cross the International Date Line." },
+        { "keywords": ["fast", "supersonic", "concorde", "time travel"], "verdict": "NO", "pinFact": "It was a normal two-hour flight." }
+      ]
+    },
+    "sealed-bottle": {
+      "id": "sealed-bottle",
+      "title": "The Corked Bottle",
+      "difficulty": "hard",
+      "points": 4,
+      "icon": "bottle",
+      "scenario": "A magician dropped a coin into a glass bottle and pressed a wooden cork tightly into the neck. She challenged the room to get the coin out without breaking the bottle or pulling the cork out. A kid solved it in five seconds. How?",
+      "starterQuestions": [
+        "Did the cork stay in the neck?",
+        "Did the kid push the cork?",
+        "Did the kid use any tools?"
+      ],
+      "clues": [
+        "The rules only forbid pulling the cork OUT — they never say the cork can't move.",
+        "Which other direction can a cork go?",
+        "Once the neck is clear, you can simply tip the bottle upside down."
+      ],
+      "hiddenSolution": "The kid pushed the cork inward into the bottle, then tipped the bottle upside down to shake the coin out.",
+      "solutionKeywords": ["push", "pushed", "inward", "inside", "into the bottle", "shove"],
+      "factRules": [
+        { "keywords": ["push", "inward", "inside", "into", "down"], "verdict": "YES", "pinFact": "The cork was pushed INWARD into the bottle." },
+        { "keywords": ["neck", "stay", "stuck"], "verdict": "NO", "pinFact": "The cork did not stay in the bottle's neck." },
+        { "keywords": ["tool", "magnet", "knife", "drill", "burn", "melt"], "verdict": "NO", "pinFact": "No tools, heat, or magnets were used." },
+        { "keywords": ["upside", "shake", "tip", "pour"], "verdict": "YES", "pinFact": "Once the neck was open, the coin shook right out." }
+      ]
+    }
+  }
+}
