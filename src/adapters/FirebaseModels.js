@@ -1,6 +1,10 @@
-import { appCheckSiteKey, firebaseConfig } from '../firebase-config.js';
-
 export async function loadFirebaseModels() {
+  const config = await import('../firebase-config.local.js').catch(() => null);
+  if (!config) return null;
+
+  const { appCheckSiteKey, firebaseConfig } = config;
+  if (!firebaseConfig?.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) return null;
+
   const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (!localHost && !appCheckSiteKey) return null;
 

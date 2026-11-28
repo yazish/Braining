@@ -1,7 +1,7 @@
 /**
  * Port (Dependency Inversion):
  * Abstracts puzzle storage so JsonPuzzleRepository can be swapped for
- * FirestorePuzzleRepository without changing GameEngine or AppController.
+ * FirestorePuzzleRepository without changing GameModel or AppController.
  */
 export class PuzzleRepository {
   /** @returns {Promise<import('../domain/types.js').CatalogEntry[]>} */

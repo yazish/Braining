@@ -37,7 +37,7 @@ export class FirebaseHybridJudge extends PuzzleJudge {
         return { verdict: data.verdict, pinFact: data.verdict === 'IRRELEVANT' ? null : note, source };
       }
     } catch (error) {
-      console.warn('Firebase question judging fell back to local rules.', error.code || error.name);
+      this.#warnFallback('question judging', error);
     }
     return this.fallback.answerQuestion(puzzle, question);
   }
@@ -67,7 +67,7 @@ export class FirebaseHybridJudge extends PuzzleJudge {
         };
       }
     } catch (error) {
-      console.warn('Firebase theory grading fell back to local rules.', error.code || error.name);
+      this.#warnFallback('theory grading', error);
     }
     return this.fallback.judgeSolution(puzzle, theory);
   }
@@ -83,10 +83,17 @@ export class FirebaseHybridJudge extends PuzzleJudge {
     }
     const signal = AbortSignal.timeout(8000);
     const { response } = await model.generateContent(prompt, { signal });
-    const source = response.inferenceSource;
+    const source = typeof response.inferenceSource === 'string'
+      ? response.inferenceSource.toUpperCase()
+      : null;
     if (source !== 'ON_DEVICE' && source !== 'IN_CLOUD') {
       throw new Error('Missing Firebase inference source.');
     }
     return { data: JSON.parse(response.text()), source };
+  }
+
+  #warnFallback(task, error) {
+    const reason = error instanceof SyntaxError ? 'Invalid model JSON.' : error?.code || error?.message;
+    console.warn(`Firebase ${task} fell back to local rules.`, reason || 'Unknown error.');
   }
 }

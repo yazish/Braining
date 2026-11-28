@@ -1,139 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Let's Start Braining — Lateral Clue Board</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Let's Start Braining</title>
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Bar -->
-    <header class="top-bar">
-      <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🕵️</span>
-        <div>
-          <h1>Let's Start Braining</h1>
-          <p class="subtitle">Lateral Thinking Clue Board · Ask Yes/No Questions · Crack the Twist</p>
-        </div>
+  <main>
+    <section id="home" class="home" aria-label="Let's Start Braining">
+      <h1><a class="start" href="#puzzles">Start braining<span aria-hidden="true">↗</span></a></h1>
+      <a class="quiet-link" href="#history">Solved puzzles</a>
+    </section>
+
+    <section id="puzzles" class="screen" hidden aria-label="Puzzles">
+      <nav class="top-nav" aria-label="Game navigation">
+        <a class="quiet-link" href="#">Home</a>
+        <a class="quiet-link" href="#history">Solved puzzles</a>
+      </nav>
+
+      <div class="case-navigation">
+        <button id="previous-case" class="arrow" type="button" aria-label="Previous puzzle" disabled>←</button>
+        <span id="case-position"></span>
+        <button id="next-case" class="arrow" type="button" aria-label="Next puzzle" disabled>→</button>
       </div>
 
-      <div class="hud-group">
-        <div class="score-pill" title="Total points earned across solved cases">
-          <span class="score-label">Score</span>
-          <strong id="total-score">0 pts</strong>
-        </div>
-        <span id="inference-badge" class="badge" title="Judge used for the latest answer" role="status">
-          No verdict yet
-        </span>
-      </div>
-    </header>
+      <article class="flashcard">
+        <h1 id="case-title" tabindex="-1">Loading puzzle…</h1>
+        <p id="case-scenario"></p>
+      </article>
 
-    <!-- Scalable Puzzle Catalog Strip (loaded from catalog.json / Firestore) -->
-    <nav class="catalog-bar" aria-label="Puzzle Catalog">
-      <div class="catalog-filter" role="tablist" aria-label="Filter by difficulty">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="easy">Easy (2 pt)</button>
-        <button class="filter-btn" data-filter="medium">Medium (3 pt)</button>
-        <button class="filter-btn" data-filter="hard">Hard (4 pt)</button>
-      </div>
-      <div id="catalog-list" class="catalog-list"></div>
-    </nav>
+      <section id="investigation" aria-label="Interrogate the case" hidden>
+        <form id="question-form" class="question-form">
+          <input id="question-input" aria-label="Ask a yes or no question" placeholder="Ask a yes or no question" maxlength="280" autocomplete="off" required>
+          <button id="ask" class="primary" type="submit">Ask</button>
+        </form>
+        <ul id="question-log" class="question-log" aria-live="polite" hidden></ul>
+        <button id="request-clue" class="clue-button" type="button" hidden>Get a clue</button>
 
-    <!-- Main Two-Column Workspace -->
-    <main class="workspace">
-      <!-- Left: Visual Detective Clue Board -->
-      <section class="board-column">
-        <!-- Case File Header -->
-        <article class="case-card">
-          <div class="case-header">
-            <div class="case-title-row">
-              <span id="case-icon" class="case-icon" aria-hidden="true"></span>
-              <div>
-                <h2 id="case-title">Loading case…</h2>
-                <div class="case-meta">
-                  <span id="case-difficulty" class="diff-chip">Easy · 2 pts</span>
-                  <span id="case-potential" class="potential-chip">Worth 2 pts</span>
-                </div>
-              </div>
-            </div>
-            <button id="clue-btn" class="clue-btn" type="button">
-              💡 Buy Clue (-1 pt)
-            </button>
-          </div>
-          <p id="case-scenario" class="case-scenario"></p>
-        </article>
-
-        <!-- Interactive Corkboard / Whiteboard Canvas -->
-        <section class="corkboard" aria-label="Detective Clue Board">
-          <div class="corkboard-header">
-            <span class="board-label">📌 Evidence &amp; Clue Board</span>
-            <span id="board-count" class="board-count">0 confirmed facts</span>
-          </div>
-
-          <div id="clue-board-grid" class="clue-board-grid">
-            <div class="empty-board-hint">
-              Ask a <strong>Yes/No question</strong> on the right to start pinning confirmed facts here.
-            </div>
-          </div>
-
-          <div id="ruled-out-tray" class="ruled-out-tray hidden">
-            <span class="tray-label">Ruled Out (No):</span>
-            <div id="ruled-out-chips" class="ruled-out-chips"></div>
-          </div>
-        </section>
+        <form id="theory-form" class="theory-form">
+          <label for="theory-input">Crack the case</label>
+          <textarea id="theory-input" placeholder="What happened?" rows="2" maxlength="1200" required></textarea>
+          <button id="submit-theory" class="primary" type="submit">Submit theory</button>
+        </form>
       </section>
 
-      <!-- Right: Interrogation & Solve Panel -->
-      <aside class="interrogate-column">
-        <!-- Ask Yes/No Question -->
-        <section class="panel-card">
-          <div class="panel-title-row">
-            <h3>1. Interrogate the Case</h3>
-            <span class="panel-hint">Answers: Yes · No · Irrelevant</span>
-          </div>
+      <p id="theory-result" class="theory-result" role="status" hidden></p>
+      <section id="solution" class="solution" aria-label="Official answer" hidden>
+        <h2>Official answer</h2>
+        <p id="solution-text"></p>
+      </section>
+      <div class="case-status">
+        <p id="status" role="status"></p>
+        <span id="inference-badge" title="Model used for the latest verdict" hidden></span>
+      </div>
+    </section>
 
-          <div id="starter-chips" class="starter-chips"></div>
+    <section id="history" class="screen" hidden aria-labelledby="history-title">
+      <nav class="top-nav" aria-label="History navigation">
+        <a class="quiet-link" href="#">Home</a>
+        <a class="quiet-link" href="#puzzles">Back to puzzles</a>
+      </nav>
+      <h1 id="history-title" tabindex="-1">Solved puzzles</h1>
+      <p id="history-empty">Your solved puzzles will appear here.</p>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+  </main>
 
-          <form id="question-form" class="input-row" autocomplete="off">
-            <input
-              id="question-input"
-              type="text"
-              maxlength="280"
-              placeholder="e.g., Was anyone else involved?"
-              aria-label="Ask a yes or no question"
-            />
-            <button id="ask-btn" type="submit" class="primary-btn">Ask</button>
-          </form>
+  <dialog id="clue-dialog" aria-labelledby="clue-title">
+    <h2 id="clue-title">Clue</h2>
+    <p id="clue-text" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button id="next-clue" class="quiet-link" type="button" hidden>Another clue</button>
+      <form method="dialog"><button class="primary" autofocus>Done</button></form>
+    </div>
+  </dialog>
 
-          <div id="qa-log" class="qa-log" aria-live="polite"></div>
-          <div id="judge-status" class="judge-status" role="status"></div>
-        </section>
-
-        <!-- Pitch Final Solution -->
-        <section class="panel-card solve-card">
-          <div class="panel-title-row">
-            <h3>2. Crack the Case</h3>
-            <button id="reveal-btn" class="text-btn" type="button">Give Up &amp; Reveal</button>
-          </div>
-
-          <form id="solution-form" class="solve-form" autocomplete="off">
-            <textarea
-              id="solution-input"
-              rows="2"
-              maxlength="1200"
-              placeholder="Explain the real twist in your own words…"
-              aria-label="Your final explanation"
-            ></textarea>
-            <button id="submit-theory-btn" type="submit" class="solve-btn">Submit Theory</button>
-          </form>
-
-          <div id="solution-feedback" class="solution-feedback hidden" role="status"></div>
-        </section>
-      </aside>
-    </main>
-  </div>
-
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=3"></script>
 </body>
 </html>

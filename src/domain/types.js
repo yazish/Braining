@@ -39,10 +39,20 @@
  * @property {boolean} isSolved
  * @property {string} feedback
  * @property {'ON_DEVICE' | 'IN_CLOUD' | 'LOCAL_RULES'} source
+ *
+ * @typedef {Object} GameState
+ * @property {CatalogEntry[]} catalog
+ * @property {string[]} solvedIds
+ * @property {CaseState | null} activeCase
+ * @property {'question' | 'theory' | null} pendingKind
+ * @property {QuestionVerdict['source'] | null} inferenceSource
+ * @property {'catalog-load' | 'case-load' | 'judgment' | null} error
+ *
+ * @typedef {Pick<LateralPuzzle, 'id' | 'title' | 'scenario'> & {
+ *   questions: { question: string, verdict: Verdict }[],
+ *   solved: boolean,
+ *   hasClue: boolean,
+ *   solution: string | null,
+ *   theory: { isSolved: boolean } | null
+ * }} CaseState
  */
-
-export const DIFFICULTY_LABELS = {
-  easy: 'Easy',
-  medium: 'Medium',
-  hard: 'Hard',
-};
