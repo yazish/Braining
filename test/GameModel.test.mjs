@@ -14,7 +14,7 @@ const secondPuzzle = { ...firstPuzzle, id: 'second', title: 'Second case' };
 const catalog = [firstPuzzle, secondPuzzle].map(({ id, title }) => ({ id, title }));
 const solved = { isSolved: true, feedback: 'Case cracked!', source: 'IN_CLOUD' };
 
-function createModel({ judge = {}, repository = {}, solvedHistory } = {}) {
+function createModel({ judge = {}, repository = {}, solvedHistory, random = () => 0.99 } = {}) {
   return new GameModel({
     repository: {
       listCatalog: async () => catalog,
@@ -27,8 +27,44 @@ function createModel({ judge = {}, repository = {}, solvedHistory } = {}) {
       ...judge,
     },
     solvedHistory,
+    random,
   });
 }
+
+test('shuffles a copy of the catalog and keeps that order while opening other cases', async () => {
+  const entries = [...catalog, { id: 'third', title: 'Third case' }];
+  const model = createModel({
+    repository: { listCatalog: async () => entries },
+    random: () => 0,
+  });
+  await model.init();
+  assert.deepEqual(model.getState().catalog.map(({ id }) => id), ['second', 'third', 'first']);
+  assert.equal(model.getState().activeCase.id, 'second');
+  await model.selectPuzzle('first');
+  assert.deepEqual(model.getState().catalog.map(({ id }) => id), ['second', 'third', 'first']);
+  assert.deepEqual(entries.map(({ id }) => id), ['first', 'second', 'third']);
+});
+
+test('avoids reopening the last puzzle on reload when another unsolved case exists', async () => {
+  const storage = new Map();
+  const history = new LocalSolvedHistory({ localStorage: {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+  } });
+  const firstLoad = createModel({ solvedHistory: history });
+  await firstLoad.init();
+  assert.equal(firstLoad.getState().activeCase.id, 'first');
+
+  const reloaded = createModel({ solvedHistory: history });
+  await reloaded.init();
+  assert.equal(reloaded.getState().activeCase.id, 'second');
+  await reloaded.submitTheory('A correct theory.');
+
+  const lastUnsolved = createModel({ solvedHistory: history });
+  await lastUnsolved.init();
+  assert.equal(lastUnsolved.getState().activeCase.id, 'first');
+  assert.deepEqual(lastUnsolved.getState().solvedIds, ['second']);
+});
 
 test('shows free clues in order and keeps the final clue available', async () => {
   const model = createModel();
@@ -153,4 +189,49 @@ test('publishes detached snapshots and supports unsubscribe', async () => {
   unsubscribe();
   await model.askQuestion('Is there a new snapshot?');
   assert.equal(snapshots.at(-1), current);
+});
+
+test('loads Firestore clues on demand and restores a revealed solution from browser history', async () => {
+  const values = new Map();
+  const history = new LocalSolvedHistory({ localStorage: {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  } });
+  let clueRequests = 0;
+  const evidence = [];
+  const options = {
+    solvedHistory: history,
+    repository: {
+      getPuzzle: async (id) => ({
+        id, title: 'Remote case', scenario: 'The prompt.', hasClue: true,
+      }),
+      getClue: async () => {
+        clueRequests += 1;
+        return { text: 'The published clue.', hasNext: false };
+      },
+    },
+    judge: {
+      async answerQuestion(_, __, clue) {
+        evidence.push(clue);
+        return { verdict: 'YES', source: 'ON_DEVICE' };
+      },
+      judgeSolution: async () => ({ isSolved: true, solution: 'The answer from Firestore.', source: 'IN_CLOUD' }),
+    },
+  };
+  const model = createModel(options);
+  await model.init();
+  assert.equal(model.getState().activeCase.solution, null);
+  assert.equal(clueRequests, 0);
+  await model.askQuestion('Before opening the clue?');
+  assert.deepEqual(await model.nextClue(), { text: 'The published clue.', hasNext: false });
+  assert.equal(clueRequests, 1);
+  await model.askQuestion('After opening the clue?');
+  assert.deepEqual(evidence, [null, 'The published clue.']);
+  await model.submitTheory('Correct.');
+  assert.equal(model.getState().activeCase.solution, 'The answer from Firestore.');
+
+  const reloaded = createModel(options);
+  await reloaded.init();
+  await reloaded.selectPuzzle('first');
+  assert.equal(reloaded.getState().activeCase.solution, 'The answer from Firestore.');
 });

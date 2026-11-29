@@ -3,6 +3,8 @@ const STATUS_MESSAGES = {
   theory: 'Checking your theory…',
   'catalog-load': 'The puzzles could not be loaded. Reload to try again.',
   'case-load': 'This puzzle could not be loaded. Try again.',
+  'clue-load': 'The clue could not be loaded. Try again.',
+  'app-check': 'This browser could not be verified. Reload to try again.',
   judgment: 'The judge could not respond. Try again.',
 };
 
@@ -44,15 +46,23 @@ export class GameView {
     });
   }
 
-  #showClue() {
-    const clue = this.actions.getClue();
-    if (!clue) return;
+  async #showClue() {
     const dialog = this.#element('clue-dialog');
-    this.#element('clue-text').textContent = clue.text;
+    const request = this.#element('request-clue');
     const next = this.#element('next-clue');
-    if (!clue.hasNext && this.document.activeElement === next) dialog.querySelector('form button').focus();
-    next.hidden = !clue.hasNext;
-    if (!dialog.open) dialog.showModal();
+    if (request.disabled) return;
+    const focusWasOnNext = this.document.activeElement === next;
+    request.disabled = next.disabled = true;
+    try {
+      const clue = await this.actions.getClue();
+      if (!clue) return;
+      this.#element('clue-text').textContent = clue.text;
+      if (!clue.hasNext && focusWasOnNext) dialog.querySelector('form button').focus();
+      next.hidden = !clue.hasNext;
+      if (!dialog.open) dialog.showModal();
+    } finally {
+      request.disabled = next.disabled = false;
+    }
   }
 
   /** @param {import('../domain/types.js').GameState} state */
@@ -68,13 +78,14 @@ export class GameView {
     if (changed) this.#renderCase(activeCase, state.catalog);
     if (activeCase) {
       this.#renderQuestions(activeCase.questions, changed ? 0 : previousCase.questions.length);
-      const theoryFinished = previous?.pendingKind === 'theory' && !state.pendingKind && state.error !== 'judgment';
+      const theoryFinished = previous?.pendingKind === 'theory' && !state.pendingKind && !state.error;
       if (changed || theoryFinished || activeCase.solved !== previousCase.solved) this.#renderTheory(activeCase);
     }
 
     const disabled = !activeCase || activeCase.solved || Boolean(state.pendingKind);
     this.#element('ask').disabled = disabled;
     this.#element('submit-theory').disabled = disabled;
+    this.#element('request-clue').hidden = !activeCase?.hasClue;
     this.#element('status').textContent = STATUS_MESSAGES[state.pendingKind ?? state.error] ?? '';
     const badge = this.#element('inference-badge');
     badge.hidden = !state.inferenceSource;
@@ -115,12 +126,11 @@ export class GameView {
 
   #renderTheory(activeCase) {
     this.#element('investigation').hidden = activeCase.solved;
-    this.#element('request-clue').hidden = !activeCase.hasClue;
     const result = this.#element('theory-result');
     result.hidden = !activeCase.solved && !activeCase.theory;
     result.dataset.verdict = activeCase.solved ? 'yes' : 'no';
     result.textContent = activeCase.solved ? 'Yes, you cracked the case.' : 'No, that’s not correct.';
-    this.#element('solution').hidden = !activeCase.solved;
+    this.#element('solution').hidden = activeCase.solution == null;
     this.#element('solution-text').textContent = activeCase.solution ?? '';
   }
 

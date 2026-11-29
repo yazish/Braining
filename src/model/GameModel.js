@@ -10,10 +10,11 @@ export class GameModel {
   #error = null;
   #listeners = new Set();
 
-  constructor({ repository, judge, solvedHistory }) {
+  constructor({ repository, judge, solvedHistory, random = Math.random }) {
     this.repository = repository;
     this.judge = judge;
     this.solvedHistory = solvedHistory;
+    this.random = random;
   }
 
   /** @returns {import('../domain/types.js').GameState} A detached snapshot. */
@@ -21,14 +22,14 @@ export class GameModel {
     const current = this.#activeCase;
     let activeCase = null;
     if (current) {
-      const { id, title, scenario, clues, hiddenSolution } = current.puzzle;
+      const { id, title, scenario, clues, hasClue } = current.puzzle;
       const solved = this.#solvedIds.has(id);
       activeCase = {
         id, title, scenario, solved,
         questions: current.questions,
         theory: current.theory,
-        hasClue: clues.length > 0,
-        solution: solved ? hiddenSolution : null,
+        hasClue: hasClue ?? Boolean(clues?.length),
+        solution: solved ? current.solution : null,
       };
     }
 
@@ -50,17 +51,34 @@ export class GameModel {
 
   async init() {
     try {
-      this.#catalog = await this.repository.listCatalog();
+      this.#catalog = [...await this.repository.listCatalog()];
     } catch {
       this.#error = 'catalog-load';
       this.#publish();
       return;
     }
     this.#solvedIds = new Set(this.solvedHistory?.load());
+    const startingCase = this.#shuffleCatalog();
     this.#error = null;
     this.#publish();
-    const firstCase = this.#catalog.find(({ id }) => !this.#solvedIds.has(id)) ?? this.#catalog[0];
-    if (firstCase) await this.selectPuzzle(firstCase.id);
+    if (startingCase) await this.selectPuzzle(startingCase.id);
+  }
+
+  #shuffleCatalog() {
+    const catalog = this.#catalog;
+    for (let index = catalog.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(this.random() * (index + 1));
+      [catalog[index], catalog[swapIndex]] = [catalog[swapIndex], catalog[index]];
+    }
+
+    const unsolved = catalog.filter(({ id }) => !this.#solvedIds.has(id));
+    const [first, alternate] = unsolved.length ? unsolved : catalog;
+    if (!alternate || first.id !== this.solvedHistory?.getLastOpenedCase?.()) return first;
+
+    const firstIndex = catalog.indexOf(first);
+    const alternateIndex = catalog.indexOf(alternate);
+    [catalog[firstIndex], catalog[alternateIndex]] = [alternate, first];
+    return alternate;
   }
 
   async selectPuzzle(puzzleId) {
@@ -80,11 +98,15 @@ export class GameModel {
         return;
       }
       if (selection !== this.#selection) return;
-      investigation = { puzzle, clueIndex: 0, questions: [], theory: null };
+      const solution = this.#solvedIds.has(puzzleId)
+        ? this.solvedHistory?.getSolution?.(puzzleId) ?? puzzle.hiddenSolution ?? null
+        : null;
+      investigation = { puzzle, clueIndex: 0, revealedClue: null, questions: [], theory: null, solution };
       this.#investigations.set(puzzleId, investigation);
     }
 
     this.#activeCase = investigation;
+    this.solvedHistory?.rememberOpenedCase?.(puzzleId);
     this.#pending = null;
     this.#error = null;
     this.#publish();
@@ -93,7 +115,8 @@ export class GameModel {
   async askQuestion(input) {
     const question = input.trim();
     if (!question) return;
-    await this.#judgeTurn('question', (puzzle) => this.judge.answerQuestion(puzzle, question), (investigation, result) => {
+    const evaluate = (puzzle, clue) => this.judge.answerQuestion(puzzle, question, clue);
+    await this.#judgeTurn('question', evaluate, (investigation, result) => {
       investigation.questions.push({ question, verdict: result.verdict });
     });
   }
@@ -101,12 +124,35 @@ export class GameModel {
   nextClue() {
     const investigation = this.#activeCase;
     if (!investigation || this.#solvedIds.has(investigation.puzzle.id)) return null;
-    const { clues } = investigation.puzzle;
+    if (investigation.puzzle.hasClue) return this.#loadClue(investigation);
+    const { clues = [] } = investigation.puzzle;
     if (clues.length === 0) return null;
 
     const index = investigation.clueIndex;
     investigation.clueIndex = Math.min(index + 1, clues.length - 1);
-    return { text: clues[index], hasNext: index < clues.length - 1 };
+    investigation.revealedClue = clues[index];
+    return { text: investigation.revealedClue, hasNext: index < clues.length - 1 };
+  }
+
+  async #loadClue(investigation) {
+    const puzzleId = investigation.puzzle.id;
+    const selection = this.#selection;
+    try {
+      const clue = await this.repository.getClue(puzzleId);
+      if (selection !== this.#selection || this.#solvedIds.has(puzzleId)) return null;
+      investigation.revealedClue = clue.text;
+      if (this.#error === 'clue-load') {
+        this.#error = null;
+        this.#publish();
+      }
+      return clue;
+    } catch {
+      if (selection === this.#selection && !this.#solvedIds.has(puzzleId)) {
+        this.#error = 'clue-load';
+        this.#publish();
+      }
+      return null;
+    }
   }
 
   async submitTheory(input) {
@@ -115,9 +161,10 @@ export class GameModel {
     await this.#judgeTurn('theory', (puzzle) => this.judge.judgeSolution(puzzle, theory), (investigation, result) => {
       investigation.theory = { isSolved: result.isSolved };
       if (result.isSolved) {
-        const { id } = investigation.puzzle;
+        const { id, hiddenSolution } = investigation.puzzle;
+        investigation.solution = result.solution ?? hiddenSolution ?? null;
         this.#solvedIds.add(id);
-        this.solvedHistory?.save(id);
+        this.solvedHistory?.save(id, investigation.solution);
       }
     });
   }
@@ -133,9 +180,11 @@ export class GameModel {
 
     let result;
     try {
-      result = await evaluate(investigation.puzzle);
-    } catch {
-      if (this.#pending === request) this.#error = 'judgment';
+      result = await evaluate(investigation.puzzle, investigation.revealedClue);
+    } catch (error) {
+      if (this.#pending === request) {
+        this.#error = error?.code === 'app-check' ? 'app-check' : 'judgment';
+      }
     }
 
     if (this.#pending !== request) return;

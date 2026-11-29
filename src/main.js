@@ -1,24 +1,18 @@
-import { JsonPuzzleRepository } from './adapters/JsonPuzzleRepository.js';
-import { LocalHybridJudge } from './adapters/LocalHybridJudge.js';
-import { FirebaseHybridJudge } from './adapters/FirebaseHybridJudge.js?v=2';
-import { loadFirebaseModels } from './adapters/FirebaseModels.js';
-import { AppController } from './controller/AppController.js?v=3';
-import { GameModel } from './model/GameModel.js?v=3';
-import { LocalSolvedHistory } from './adapters/LocalSolvedHistory.js';
-import { GameView } from './view/GameView.js?v=3';
+import { FirestorePuzzleApi } from './adapters/FirestorePuzzleApi.js';
+import { FirestoreHybridJudge } from './adapters/FirestoreHybridJudge.js';
+import { loadOnDeviceQuestionModel } from './adapters/FirebaseModels.js?v=6';
+import { AppController } from './controller/AppController.js';
+import { GameModel } from './model/GameModel.js?v=6';
+import { LocalSolvedHistory } from './adapters/LocalSolvedHistory.js?v=5';
+import { GameView } from './view/GameView.js';
 
 async function bootstrap() {
-  const repository = new JsonPuzzleRepository();
-  const models = loadFirebaseModels().catch((error) => {
-    console.warn('Firebase AI Logic could not initialize.', error.code || error.name);
-    return null;
-  });
-  const judge = new FirebaseHybridJudge(models, new LocalHybridJudge());
-  const solvedHistory = new LocalSolvedHistory(window);
-  const model = new GameModel({ repository, judge, solvedHistory });
+  const repository = new FirestorePuzzleApi();
+  const deviceModel = loadOnDeviceQuestionModel().catch(() => null);
+  const judge = new FirestoreHybridJudge({ cloud: repository, deviceModel });
+  const model = new GameModel({ repository, judge, solvedHistory: new LocalSolvedHistory(window) });
   const view = new GameView(document);
-  const controller = new AppController({ model, view });
-  await controller.init();
+  await new AppController({ model, view }).init();
 }
 
 bootstrap();

@@ -1,1 +1,10 @@
 /src/firebase-config.local.js
+/functions/node_modules/
+/functions/.secret.local
+/functions/.env*
+/.firebase/
+/*-debug.log
+/public/data/
+/public/src/
+/public/index.html
+/public/styles.css

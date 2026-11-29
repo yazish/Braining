@@ -67,6 +67,7 @@ a { color: inherit; }
 }
 .flashcard h1, #history-title { font-size: clamp(1.85rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.06em; }
 .flashcard p { color: #cfcdc7; font-size: clamp(.99rem, 2.4vw, 1.13rem); line-height: 1.65; max-width: 57ch; }
+#case-scenario { white-space: pre-line; }
 
 .question-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; margin-top: 1rem; }
 input, textarea {

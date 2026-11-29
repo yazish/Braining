@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22"
+  },
+  "hosting": {
+    "public": "public",
+    "predeploy": ["node \"$PROJECT_DIR/scripts/stage-hosting.mjs\""],
+    "ignore": ["firebase.json", "data/**", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "function": { "functionId": "puzzleApi", "region": "us-central1" }
+      }
+    ]
+  },
+  "emulators": {
+    "firestore": { "port": 8085, "host": "127.0.0.1" },
+    "functions": { "port": 5001, "host": "127.0.0.1" },
+    "hosting": { "port": 5080, "host": "127.0.0.1" }
+  }
+}
